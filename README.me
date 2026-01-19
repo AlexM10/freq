@@ -1,0 +1,103 @@
+# freq — Letters-Only Rune Frequency Toolkit (Go)
+
+A small practice package for common “frequency map” patterns in Go: counting runes, checking anagrams, and finding the first unique character.
+
+This package is intentionally small and opinionated to reinforce core Go mechanics:
+- ranging over strings as **runes**
+- using **map[rune]int** with zero values
+- writing **table-driven tests**
+
+---
+
+## Behavior Contract (Important)
+
+All functions in this package operate on **letters only**.
+
+- A “letter” is any rune for which `unicode.IsLetter(r)` is `true`.
+- **Spaces, punctuation, digits, emojis, etc. are ignored** by all public functions.
+- The logic is **case-sensitive** (`'A'` and `'a'` are treated as different runes).
+- Unicode letters (e.g., `é`, Hebrew letters) are supported because the code iterates over runes.
+
+Normalization rule used internally:
+
+```go
+if unicode.IsLetter(r) { keep it } else { ignore it }
+
+API
+CountRunes(s string) map[rune]int
+
+Counts occurrences of each letter rune in s.
+
+Ignores non-letters
+
+Case-sensitive
+
+Returns an empty map for an empty input or when no letters exist
+
+Example:
+
+CountRunes("lll ssss ttt/")
+// => map[rune]int{'l':3, 's':4, 't':3}
+
+IsAnagram(a, b string) bool
+
+Returns true if a and b are anagrams under the package rules:
+
+Letters-only (non-letters ignored)
+
+Case-sensitive
+
+Unicode-safe (compares rune lengths after normalization)
+
+Example:
+
+IsAnagram("cinema", "iceman") // true
+IsAnagram("a b", "ab")        // true  (space ignored)
+IsAnagram("Hello", "hello")   // false (case-sensitive)
+
+FirstUniqueRune(s string) (rune, bool)
+
+Returns the first letter rune that appears exactly once in s,
+preserving the original left-to-right order.
+
+Ignores non-letters
+
+Returns (0, false) if there is no unique letter
+
+Example:
+
+FirstUniqueRune("aabbccd") // ('d', true)
+FirstUniqueRune("aabbcc")  // (0, false)
+
+Complexity
+
+Let n be the number of runes in the input (after normalization where relevant).
+
+CountRunes: O(n) time, O(k) space
+
+IsAnagram: O(n) time, O(k) space
+
+FirstUniqueRune: O(n) time, O(k) space
+
+Where k is the number of distinct letter runes.
+
+Project Layout (suggested)
+go-drills/week01-freq/
+  go.mod
+  freq.go
+  freq_test.go
+  README.md
+
+Running Tests
+
+From the module directory:
+
+go test ./...
+
+Notes / Design Choices
+
+“Letters-only” is implemented via unicode.IsLetter.
+
+The package is intentionally minimal and designed for practice and repetition.
+
+Table-driven tests are used throughout to make edge cases easy to add and reason about.
